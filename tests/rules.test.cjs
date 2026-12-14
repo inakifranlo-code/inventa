@@ -82,3 +82,26 @@ test('every obligation and question id has a translation', () => {
   for (const f of Object.keys(R.FLAG_SEVERITY)) assert.ok(I.flag[f]?.es, f);
   assert.deepEqual(Object.keys(I.ui.en).sort(), Object.keys(I.ui.es).sort());
 });
+
+test('history: creation entry records the initial tier', () => {
+  assert.deepEqual(R.changes(null, sys({ screen: ['h_emp'] })), [{ field: 'created', from: '', to: 'high' }]);
+});
+
+test('history: logs tier change, model and autonomy, ignores untracked fields', () => {
+  const before = sys({ screen: [], model: 'v1', autonomy: 'assistive', notes: 'a', dataTypes: ['public'] });
+  const after = Object.assign({}, before, { screen: ['h_emp'], model: 'v2', autonomy: 'agentic', notes: 'b' });
+  const c = R.changes(before, after);
+  assert.deepEqual(c.map(x => x.field), ['tier', 'model', 'autonomy']);
+  assert.deepEqual(c[0], { field: 'tier', from: 'minimal', to: 'high' });
+});
+
+test('history: data types compared regardless of order; nothing logged when unchanged', () => {
+  const a = sys({ dataTypes: ['personal', 'customer'] });
+  const b = Object.assign({}, a, { dataTypes: ['customer', 'personal'] });
+  assert.deepEqual(R.changes(a, b), []);
+});
+
+test('history: every tracked field has a label in both languages', () => {
+  const I = global.window.I18N;
+  for (const f of R.TRACKED) for (const l of ['en', 'es']) assert.ok(I.ui[l]['hf_' + f], l + ' hf_' + f);
+});
