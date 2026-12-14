@@ -1,0 +1,11 @@
+{
+  "name": "inventa",
+  "version": "1.0.0",
+  "description": "Free, open-source AI inventory and EU AI Act readiness tool that runs entirely in the browser.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "start": "python3 -m http.server 8080"
+  }
+}
