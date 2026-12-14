@@ -26,6 +26,7 @@ No se puede gobernar lo que no se ve. El primer paso, el inventario, se sigue ha
 - **Evaluación guiada del AI Act**: art. 5, anexo I, anexo III, excepción del art. 6.3 y art. 50. Clasifica cada sistema como *Prohibido*, *Alto riesgo*, *Transparencia* o *Mínimo*.
 - **Lista de obligaciones** por sistema, con artículo y plazo, según la clasificación y vuestro rol (proveedor o responsable del despliegue). Marcar las cumplidas da un porcentaje de preparación.
 - **Alertas de gobierno**: IA en la sombra, sin responsable, agentes sin revisión humana, datos personales sin contrato de encargo, proveedores que pueden entrenar con vuestros datos y revisiones de más de 12 meses.
+- **Historial de cambios (rastro de auditoría)**: cada sistema guarda su modelo y versión, y cada cambio que puede afectar a su clasificación o responsabilidad (nivel de riesgo, modelo, proveedor, autonomía, revisión humana, datos, rol, estado, fecha de revisión) queda registrado con su fecha. Así el informe sirve como evidencia ante una auditoría, no solo como una foto.
 - **Panel** con niveles de riesgo, departamentos, plazos con cuenta atrás y acciones prioritarias.
 - **Informe** listo para imprimir o guardar en PDF.
 - **Exportar e importar** en JSON y CSV.

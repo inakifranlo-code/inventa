@@ -26,6 +26,7 @@ You cannot govern what you cannot see. The first step, an inventory, is still do
 - **Guided EU AI Act screening.** A checklist based on Art. 5 (prohibited practices), Annex I, Annex III (high-risk use cases), the Art. 6(3) exception and Art. 50 (transparency) classifies each system as *Prohibited*, *High-risk*, *Transparency* or *Minimal*.
 - **Obligations checklist.** Each system gets its own list of duties, with article references and deadlines, depending on the classification and on your role (provider or deployer). Ticking them gives a readiness score.
 - **Governance warnings.** Flags issues the AI Act does not cover on its own: shadow AI, no owner, agents acting with no human review, personal data with a vendor and no data processing agreement, vendors that may train on your data, and reviews older than 12 months.
+- **Change history (audit trail).** Each system records its model and version. Every change that can affect its classification or accountability (risk tier, model, vendor, autonomy, human review, data, role, status, review date) is logged automatically with its date, so the report works as evidence for an audit, not just a snapshot.
 - **Dashboard.** Risk tiers, systems by department, AI Act deadlines with countdown, and a ranked list of priority actions.
 - **Report.** A print-ready report you can save as PDF for management or the audit committee.
 - **Export and import.** JSON backup and CSV for Excel.
@@ -83,6 +84,7 @@ All data is kept in your browser's `localStorage`. Nothing is sent anywhere. Cle
 
 - Questionnaire link for employees to declare the AI tools they use (shadow AI discovery)
 - Templates for the fundamental rights impact assessment (Art. 27)
+- Import lists the company already has (managed browser extensions, SaaS apps from SSO or proxy logs) and flag the ones that look like AI
 - Mapping to ISO/IEC 42001 and the NIST AI RMF
 - Review reminders
 
