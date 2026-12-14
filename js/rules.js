@@ -190,9 +190,38 @@
     return obligations(s).filter(o => !checks[o.id]);
   }
 
+  // ---------- change history (audit trail) ----------
+  // Fields whose change can move a system to another risk tier or change who is accountable.
+  const TRACKED = ['tier', 'model', 'vendor', 'status', 'role', 'autonomy', 'oversight', 'dataTypes', 'lastReview'];
+
+  function snapshot(s) {
+    return {
+      tier: classify(s).tier,
+      model: String(s.model || '').trim(),
+      vendor: String(s.vendor || '').trim(),
+      status: s.status || '',
+      role: s.role || '',
+      autonomy: s.autonomy || '',
+      oversight: s.oversight || '',
+      dataTypes: (s.dataTypes || []).slice().sort().join(','),
+      lastReview: s.lastReview || ''
+    };
+  }
+
+  /**
+   * What changed between the saved version and the new one: [{ field, from, to }].
+   * With no previous version it records the creation and the initial tier.
+   */
+  function changes(prev, next) {
+    if (!prev) return [{ field: 'created', from: '', to: classify(next).tier }];
+    const a = snapshot(prev);
+    const b = snapshot(next);
+    return TRACKED.filter(k => a[k] !== b[k]).map(k => ({ field: k, from: a[k], to: b[k] }));
+  }
+
   const api = {
-    DEADLINES, PROHIBITED, ANNEX1, ANNEX3, EXCEPTIONS, PROFILING, TRANSPARENCY, FLAG_SEVERITY,
-    classify, obligations, openObligations, flags, readiness, daysBetween
+    DEADLINES, PROHIBITED, ANNEX1, ANNEX3, EXCEPTIONS, PROFILING, TRANSPARENCY, FLAG_SEVERITY, TRACKED,
+    classify, obligations, openObligations, flags, readiness, daysBetween, changes
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

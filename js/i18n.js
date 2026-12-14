@@ -49,7 +49,18 @@ window.I18N = {
       report_summary: 'Summary', report_inventory: 'Inventory', report_open: 'Open obligations by system', print: 'Print / save as PDF',
       none: 'None', yes: 'Yes', no: 'No',
       disclaimer: 'Inventa is a screening and organisation aid. It is not legal advice. Confirm classifications with your legal or compliance team.',
-      about_title: 'Why Inventa exists'
+      about_title: 'Why Inventa exists',
+      f_model: 'Model & version', f_model_ph: 'e.g. GPT-4o 2024-08, v3.2',
+      mark_reviewed: 'Reviewed today',
+      tab_hist: '5 · History',
+      hist_help: 'Every save that changes the risk tier, model, vendor, status, role, autonomy, human review, data or review date is logged here with its date. It cannot be edited from the app.',
+      hist_empty: 'No changes recorded yet. The first save creates the entry.',
+      hist_created: 'Added to the inventory as',
+      hf_tier: 'Risk tier', hf_model: 'Model & version', hf_vendor: 'Vendor', hf_status: 'Status', hf_role: 'Role',
+      hf_autonomy: 'Autonomy', hf_oversight: 'Human review', hf_dataTypes: 'Data', hf_lastReview: 'Governance review',
+      report_history: 'Change log (audit trail)',
+      report_history_help: 'Dated record of every change that can affect each system’s classification or accountability.',
+      col_date: 'Date', col_change: 'Change', col_model: 'Model'
     },
     es: {
       tagline: 'Inventario de IA y preparación para el AI Act',
@@ -99,7 +110,18 @@ window.I18N = {
       report_summary: 'Resumen', report_inventory: 'Inventario', report_open: 'Obligaciones pendientes por sistema', print: 'Imprimir / guardar como PDF',
       none: 'Ninguna', yes: 'Sí', no: 'No',
       disclaimer: 'Inventa es una ayuda para evaluar y organizar. No es asesoramiento jurídico. Confirma las clasificaciones con tu equipo legal o de cumplimiento.',
-      about_title: 'Por qué existe Inventa'
+      about_title: 'Por qué existe Inventa',
+      f_model: 'Modelo y versión', f_model_ph: 'p. ej. GPT-4o 2024-08, v3.2',
+      mark_reviewed: 'Revisado hoy',
+      tab_hist: '5 · Historial',
+      hist_help: 'Cada vez que guardas un cambio de nivel de riesgo, modelo, proveedor, estado, rol, autonomía, revisión humana, datos o fecha de revisión, queda registrado aquí con su fecha. No se puede editar desde la app.',
+      hist_empty: 'Aún no hay cambios registrados. Al guardar por primera vez se crea la entrada.',
+      hist_created: 'Añadido al inventario como',
+      hf_tier: 'Nivel de riesgo', hf_model: 'Modelo y versión', hf_vendor: 'Proveedor', hf_status: 'Estado', hf_role: 'Rol',
+      hf_autonomy: 'Autonomía', hf_oversight: 'Revisión humana', hf_dataTypes: 'Datos', hf_lastReview: 'Revisión de gobierno',
+      report_history: 'Registro de cambios (rastro de auditoría)',
+      report_history_help: 'Registro fechado de cada cambio que puede afectar a la clasificación o a la responsabilidad de cada sistema.',
+      col_date: 'Fecha', col_change: 'Cambio', col_model: 'Modelo'
     }
   },
 

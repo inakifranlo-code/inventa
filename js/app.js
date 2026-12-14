@@ -34,16 +34,21 @@
   }
   const tx = o => (o ? (o[state.lang] || o.en) : '');
   const opt = (group, v) => tx((I.opt[group] || {})[v]) || '—';
+  const fmtDateTime = iso => iso ? new Date(iso).toLocaleString(state.lang === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
   const fmtDate = iso => iso ? new Date(iso + 'T00:00:00').toLocaleDateString(state.lang === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 
   function blank() {
     return {
-      id: uid(), name: '', vendor: '', type: 'saas', department: '', owner: '', purpose: '', status: 'approved', users: '',
+      id: uid(), name: '', vendor: '', model: '', type: 'saas', department: '', owner: '', purpose: '', status: 'approved', users: '',
       dataTypes: [], autonomy: 'assistive', oversight: 'always', vendorTrains: 'unknown', dpa: 'na', lastReview: '', notes: '',
-      role: 'deployer', publicService: false, screen: [], screened: false, checks: {}, createdAt: todayIso(), updatedAt: todayIso()
+      role: 'deployer', publicService: false, screen: [], screened: false, checks: {}, history: [], createdAt: todayIso(), updatedAt: todayIso()
     };
   }
-  function normalise(s) { return Object.assign(blank(), s, { id: s.id || uid() }); }
+  function normalise(s) {
+    const n = Object.assign(blank(), s, { id: s.id || uid() });
+    if (!Array.isArray(n.history)) n.history = [];
+    return n;
+  }
 
   function enrich(s) {
     return { s, c: R.classify(s), f: R.flags(s), r: R.readiness(s), open: R.openObligations(s) };
@@ -204,7 +209,7 @@
       if (ui.tier && x.c.tier !== ui.tier) return false;
       if (ui.status && x.s.status !== ui.status) return false;
       if (ui.dept && (x.s.department || '') !== ui.dept) return false;
-      if (q && ![x.s.name, x.s.vendor, x.s.owner, x.s.department, x.s.purpose].join(' ').toLowerCase().includes(q)) return false;
+      if (q && ![x.s.name, x.s.vendor, x.s.model, x.s.owner, x.s.department, x.s.purpose].join(' ').toLowerCase().includes(q)) return false;
       return true;
     }).sort((a, b) => TIERS.indexOf(a.c.tier) - TIERS.indexOf(b.c.tier) || a.s.name.localeCompare(b.s.name));
   }
@@ -252,12 +257,32 @@
   const checks = (name, ids, cur, src) => `<div class="checks">${ids.map(id => `
       <label class="check"><input type="checkbox" name="${name}" value="${id}" ${cur.includes(id) ? 'checked' : ''}><span>${esc(tx(src[id]))}</span></label>`).join('')}</div>`;
 
+  const HIST_GROUP = { status: 'status', role: 'role', autonomy: 'autonomy', oversight: 'oversight' };
+  function histValue(field, v) {
+    if (v === '' || v === undefined || v === null) return '—';
+    if (field === 'tier' || field === 'created') return t('tier_' + v);
+    if (HIST_GROUP[field]) return opt(HIST_GROUP[field], v);
+    if (field === 'dataTypes') return v.split(',').map(d => opt('data', d)).join(', ');
+    if (field === 'lastReview') return fmtDate(v);
+    return v;
+  }
+  function changeText(c) {
+    if (c.field === 'created') return `${t('hist_created')} ${histValue('created', c.to)}`;
+    return `${t('hf_' + c.field)}: ${histValue(c.field, c.from)} → ${histValue(c.field, c.to)}`;
+  }
+  function historyList(history) {
+    const list = (history || []).slice().reverse();
+    if (!list.length) return `<p class="muted">${esc(t('hist_empty'))}</p>`;
+    return `<ol class="history">${list.map(h => `<li><time datetime="${esc(h.at)}">${esc(fmtDateTime(h.at))}</time>
+      <ul>${(h.changes || []).map(c => `<li class="${c.field === 'tier' ? 'tier-change' : ''}">${esc(changeText(c))}</li>`).join('')}</ul></li>`).join('')}</ol>`;
+  }
+
   function viewEditor(existing) {
     const s = existing ? normalise(existing) : blank();
     const isNew = !existing;
-    if (!['basics', 'data', 'screen', 'obl'].includes(ui.tab)) ui.tab = 'basics';
-    const tabs = ['basics', 'data', 'screen', 'obl'];
-    const tabLabel = { basics: t('tab_basics'), data: t('tab_data'), screen: t('tab_screen'), obl: t('tab_obl') };
+    const tabs = ['basics', 'data', 'screen', 'obl', 'hist'];
+    if (!tabs.includes(ui.tab)) ui.tab = 'basics';
+    const tabLabel = { basics: t('tab_basics'), data: t('tab_data'), screen: t('tab_screen'), obl: t('tab_obl'), hist: t('tab_hist') };
 
     return `
       <form id="editor" data-id="${esc(s.id)}" data-new="${isNew}" novalidate>
@@ -280,6 +305,7 @@
           <div class="form-grid">
             ${field(t('f_name') + ' *', `<input name="name" required value="${esc(s.name)}" placeholder="${esc(t('f_name_ph'))}">`)}
             ${field(t('f_vendor'), `<input name="vendor" value="${esc(s.vendor)}" placeholder="${esc(t('f_vendor_ph'))}">`)}
+            ${field(t('f_model'), `<input name="model" value="${esc(s.model)}" placeholder="${esc(t('f_model_ph'))}">`)}
             ${field(t('f_type'), selectOf('type', 'type', s.type))}
             ${field(t('f_status'), selectOf('status', 'status', s.status))}
             ${field(t('f_dept'), `<input name="department" value="${esc(s.department)}" placeholder="${esc(t('f_dept_ph'))}" list="dept-list">`)}
@@ -299,7 +325,7 @@
             ${field(t('f_oversight'), selectOf('oversight', 'oversight', s.oversight))}
             ${field(t('f_trains'), selectOf('vendorTrains', 'trains', s.vendorTrains))}
             ${field(t('f_dpa'), selectOf('dpa', 'dpa', s.dpa))}
-            ${field(t('f_review'), `<input type="date" name="lastReview" value="${esc(s.lastReview)}" max="${todayIso()}">`)}
+            <div class="field"><span>${esc(t('f_review'))}</span><div class="inline"><input type="date" name="lastReview" value="${esc(s.lastReview)}" max="${todayIso()}" aria-label="${esc(t('f_review'))}"><button type="button" class="btn" data-reviewed>${esc(t('mark_reviewed'))}</button></div></div>
             <label class="check span2"><input type="checkbox" name="publicService" ${s.publicService ? 'checked' : ''}><span>${esc(t('f_public'))}</span></label>
             ${field(t('f_notes'), `<textarea name="notes" rows="2">${esc(s.notes)}</textarea>`, 'span2')}
           </div>
@@ -321,6 +347,11 @@
           <div id="obl-list"></div>
           <div class="pane-foot"><button type="button" class="btn" data-goto="screen">← ${esc(t('back'))}</button><button type="submit" class="btn btn-primary">${esc(t('save'))}</button></div>
         </section>
+
+        <section class="pane card" data-pane="hist">
+          <p class="help">${esc(t('hist_help'))}</p>
+          ${historyList(s.history)}
+        </section>
       </form>`;
   }
 
@@ -328,7 +359,7 @@
   function collect(form, base) {
     const fd = new FormData(form);
     const s = normalise(base || {});
-    ['name', 'vendor', 'type', 'department', 'owner', 'purpose', 'status', 'autonomy', 'oversight', 'vendorTrains', 'dpa', 'lastReview', 'notes', 'role']
+    ['name', 'vendor', 'model', 'type', 'department', 'owner', 'purpose', 'status', 'autonomy', 'oversight', 'vendorTrains', 'dpa', 'lastReview', 'notes', 'role']
       .forEach(k => { s[k] = String(fd.get(k) ?? '').trim(); });
     s.users = fd.get('users') ? Number(fd.get('users')) : '';
     s.dataTypes = fd.getAll('dataTypes');
@@ -404,7 +435,7 @@
         </tbody></table>
         <h2>${esc(t('report_inventory'))}</h2>
         <table class="inv print-table"><thead><tr><th>${esc(t('col_system'))}</th><th>${esc(t('col_dept'))}</th><th>${esc(t('col_owner'))}</th><th>${esc(t('col_status'))}</th><th>${esc(t('col_tier'))}</th><th>${esc(t('col_ready'))}</th></tr></thead>
-          <tbody>${all.map(x => `<tr><td><strong>${esc(x.s.name)}</strong><div class="muted small">${esc(x.s.vendor)}</div></td><td>${esc(x.s.department || '—')}</td><td>${esc(x.s.owner || '—')}</td><td>${esc(opt('status', x.s.status))}</td><td>${tierBadge(x.c.tier)}</td><td>${x.r}%</td></tr>`).join('')}</tbody></table>
+          <tbody>${all.map(x => `<tr><td><strong>${esc(x.s.name)}</strong><div class="muted small">${esc([x.s.vendor, x.s.model].filter(Boolean).join(' · '))}</div></td><td>${esc(x.s.department || '—')}</td><td>${esc(x.s.owner || '—')}</td><td>${esc(opt('status', x.s.status))}</td><td>${tierBadge(x.c.tier)}</td><td>${x.r}%</td></tr>`).join('')}</tbody></table>
         <h2>${esc(t('report_open'))}</h2>
         ${active.filter(x => x.open.length || x.f.length).map(x => `
           <section class="rep-sys">
@@ -412,8 +443,20 @@
             ${x.f.length ? `<p class="small"><strong>${esc(t('warnings'))}:</strong> ${x.f.map(f => esc(tx(I.flag[f]))).join(' · ')}</p>` : ''}
             <ul>${x.open.map(o => `<li>${esc(tx(I.obl[o.id]))} <span class="muted small">(${esc(o.ref)}${o.deadline ? ' · ' + esc(fmtDate(o.deadline)) : ''})</span></li>`).join('')}</ul>
           </section>`).join('')}
+        <h2>${esc(t('report_history'))}</h2>
+        <p class="muted small">${esc(t('report_history_help'))}</p>
+        ${auditRows(all)}
         <p class="muted small">${esc(t('disclaimer'))}</p>
       </article>`;
+  }
+
+  function auditRows(items) {
+    const rows = [];
+    items.forEach(x => (x.s.history || []).forEach(h => rows.push({ at: h.at, name: x.s.name, changes: h.changes || [] })));
+    if (!rows.length) return `<p class="muted">${esc(t('hist_empty'))}</p>`;
+    rows.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    return `<table class="inv print-table audit"><thead><tr><th>${esc(t('col_date'))}</th><th>${esc(t('col_system'))}</th><th>${esc(t('col_change'))}</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td class="nowrap">${esc(fmtDateTime(r.at))}</td><td>${esc(r.name)}</td><td>${r.changes.map(c => esc(changeText(c))).join('<br>')}</td></tr>`).join('')}</tbody></table>`;
   }
 
   // ---------- about ----------
@@ -489,6 +532,7 @@
       renderLive(form, base);
       form.addEventListener('change', () => { renderLive(form, base); });
       form.addEventListener('click', e => {
+        if (e.target.closest('[data-reviewed]')) { form.elements.lastReview.value = todayIso(); renderLive(form, base); return; }
         const tab = e.target.closest('[data-tab],[data-goto]');
         if (tab) { renderLive(form, base); showTab(form, tab.dataset.tab || tab.dataset.goto, base); form.scrollIntoView({ block: 'start' }); }
       });
@@ -497,6 +541,8 @@
         const s = collect(form, base);
         if (!s.name) { showTab(form, 'basics', base); form.elements.name.focus(); toast(t('required_name')); return; }
         s.updatedAt = todayIso();
+        const diff = R.changes(base, s);
+        if (diff.length) s.history = (s.history || []).concat([{ at: new Date().toISOString(), changes: diff }]);
         const i = state.systems.findIndex(x => x.id === s.id);
         if (i >= 0) state.systems[i] = s; else state.systems.push(s);
         persist();
@@ -519,14 +565,14 @@
   }
 
   function toCsv() {
-    const cols = ['name', 'vendor', 'type', 'department', 'owner', 'status', 'users', 'role', 'tier', 'readiness', 'warnings', 'dataTypes', 'autonomy', 'oversight', 'lastReview', 'purpose'];
+    const cols = ['name', 'vendor', 'model', 'type', 'department', 'owner', 'status', 'users', 'role', 'tier', 'readiness', 'warnings', 'dataTypes', 'autonomy', 'oversight', 'lastReview', 'purpose'];
     const cell = v => {
       let s = String(v ?? '');
       if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // avoid spreadsheet formula injection
       return '"' + s.replace(/"/g, '""') + '"';
     };
     const rows = state.systems.map(enrich).map(x => [
-      x.s.name, x.s.vendor, x.s.type, x.s.department, x.s.owner, x.s.status, x.s.users, x.s.role, x.c.tier, x.r,
+      x.s.name, x.s.vendor, x.s.model, x.s.type, x.s.department, x.s.owner, x.s.status, x.s.users, x.s.role, x.c.tier, x.r,
       x.f.map(f => tx(I.flag[f])).join('; '), (x.s.dataTypes || []).join('; '), x.s.autonomy, x.s.oversight, x.s.lastReview, x.s.purpose
     ].map(cell).join(','));
     return '﻿' + cols.join(',') + '\n' + rows.join('\n');
@@ -539,7 +585,10 @@
     else if (name === 'import') $('#import-file').click();
     else if (name === 'sample') {
       if (state.systems.length && !confirm(t('confirm_sample'))) return;
-      state.systems = window.INVENTA_SAMPLE(state.lang).map(normalise);
+      state.systems = window.INVENTA_SAMPLE(state.lang).map(normalise).map(s => {
+        if (!s.history.length) s.history = [{ at: (s.lastReview || todayIso()) + 'T09:00:00.000Z', changes: R.changes(null, s) }];
+        return s;
+      });
       persist(); location.hash = '#/dashboard'; render();
     }
     else if (name === 'reset') {
