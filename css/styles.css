@@ -230,3 +230,16 @@ legend { font-weight: 650; padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 .obl input:checked + span .due.past { color: var(--muted); font-weight: 400; }
+
+/* history */
+.inline { display: flex; gap: 8px; }
+.inline input { flex: 1; }
+.inline .btn { white-space: nowrap; }
+.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.history > li { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.history > li:last-child { border-bottom: 0; }
+.history time { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.history ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.history .tier-change { font-weight: 600; }
+.audit td { font-size: .88rem; vertical-align: top; }
+@media (max-width: 620px) { .history > li { grid-template-columns: 1fr; gap: 2px; } }
