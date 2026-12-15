@@ -243,3 +243,5 @@ legend { font-weight: 650; padding: 0; }
 .history .tier-change { font-weight: 600; }
 .audit td { font-size: .88rem; vertical-align: top; }
 @media (max-width: 620px) { .history > li { grid-template-columns: 1fr; gap: 2px; } }
+.by-input { width: 170px; }
+.history .by { display: block; font-size: .82rem; color: var(--muted); }
