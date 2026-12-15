@@ -22,8 +22,8 @@ window.INVENTA_SAMPLE = function (lang) {
       checks: { literacy: true, d_instr: true, d_logs: true, g_policy: true },
       history: [
         { at: at(320), changes: [{ field: 'created', from: '', to: 'unclassified' }] },
-        { at: at(200, '11:15'), changes: [{ field: 'tier', from: 'unclassified', to: 'high' }, { field: 'lastReview', from: '', to: d(200) }] },
-        { at: at(45, '16:40'), changes: [{ field: 'model', from: 'RankEngine 2.4', to: 'RankEngine 3.1' }] }
+        { at: at(200, '11:15'), by: es ? 'Marta Ruiz (Compliance)' : 'Marta Ruiz (Compliance)', changes: [{ field: 'tier', from: 'unclassified', to: 'high' }, { field: 'lastReview', from: '', to: d(200) }] },
+        { at: at(45, '16:40'), by: es ? 'Jorge Gil (RR. HH.)' : 'Jorge Gil (HR)', changes: [{ field: 'model', from: 'RankEngine 2.4', to: 'RankEngine 3.1' }] }
       ]
     },
     {
@@ -64,7 +64,7 @@ window.INVENTA_SAMPLE = function (lang) {
       lastReview: d(400), role: 'deployer', publicService: false, screen: [], screened: true, checks: { literacy: true },
       history: [
         { at: at(400), changes: [{ field: 'created', from: '', to: 'minimal' }] },
-        { at: at(25, '12:05'), changes: [
+        { at: at(25, '12:05'), by: es ? 'Ana López (Finanzas)' : 'Ana López (Finance)', changes: [
           { field: 'model', from: 'FinFlow Assist 1.4', to: 'FinFlow Agent 2.0' },
           { field: 'autonomy', from: 'assistive', to: 'agentic' },
           { field: 'oversight', from: 'always', to: 'none' }

@@ -273,7 +273,7 @@
   function historyList(history) {
     const list = (history || []).slice().reverse();
     if (!list.length) return `<p class="muted">${esc(t('hist_empty'))}</p>`;
-    return `<ol class="history">${list.map(h => `<li><time datetime="${esc(h.at)}">${esc(fmtDateTime(h.at))}</time>
+    return `<ol class="history">${list.map(h => `<li><span><time datetime="${esc(h.at)}">${esc(fmtDateTime(h.at))}</time>${h.by ? `<span class="by">${esc(h.by)}</span>` : ''}</span>
       <ul>${(h.changes || []).map(c => `<li class="${c.field === 'tier' ? 'tier-change' : ''}">${esc(changeText(c))}</li>`).join('')}</ul></li>`).join('')}</ol>`;
   }
 
@@ -292,6 +292,7 @@
             <h1 class="page-title">${esc(isNew ? t('new_title') : s.name)}</h1>
           </div>
           <div class="row">
+            <input id="editor-by" class="by-input" value="${esc(state.user || '')}" placeholder="${esc(t('f_user_ph'))}" aria-label="${esc(t('f_user'))}" title="${esc(t('f_user'))}" autocomplete="name">
             ${isNew ? '' : `<button type="button" class="btn btn-ghost danger" data-act="delete">${esc(t('delete'))}</button>`}
             <button type="submit" class="btn btn-primary">${esc(t('save'))}</button>
           </div>
@@ -452,11 +453,11 @@
 
   function auditRows(items) {
     const rows = [];
-    items.forEach(x => (x.s.history || []).forEach(h => rows.push({ at: h.at, name: x.s.name, changes: h.changes || [] })));
+    items.forEach(x => (x.s.history || []).forEach(h => rows.push({ at: h.at, by: h.by, name: x.s.name, changes: h.changes || [] })));
     if (!rows.length) return `<p class="muted">${esc(t('hist_empty'))}</p>`;
     rows.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    return `<table class="inv print-table audit"><thead><tr><th>${esc(t('col_date'))}</th><th>${esc(t('col_system'))}</th><th>${esc(t('col_change'))}</th></tr></thead>
-      <tbody>${rows.map(r => `<tr><td class="nowrap">${esc(fmtDateTime(r.at))}</td><td>${esc(r.name)}</td><td>${r.changes.map(c => esc(changeText(c))).join('<br>')}</td></tr>`).join('')}</tbody></table>`;
+    return `<table class="inv print-table audit"><thead><tr><th>${esc(t('col_date'))}</th><th>${esc(t('col_by'))}</th><th>${esc(t('col_system'))}</th><th>${esc(t('col_change'))}</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td class="nowrap">${esc(fmtDateTime(r.at))}</td><td>${esc(r.by || '—')}</td><td>${esc(r.name)}</td><td>${r.changes.map(c => esc(changeText(c))).join('<br>')}</td></tr>`).join('')}</tbody></table>`;
   }
 
   // ---------- about ----------
@@ -540,9 +541,12 @@
         e.preventDefault();
         const s = collect(form, base);
         if (!s.name) { showTab(form, 'basics', base); form.elements.name.focus(); toast(t('required_name')); return; }
+        const by = $('#editor-by').value.trim();
+        if (!by) { $('#editor-by').focus(); toast(t('required_user')); return; }
+        state.user = by;
         s.updatedAt = todayIso();
         const diff = R.changes(base, s);
-        if (diff.length) s.history = (s.history || []).concat([{ at: new Date().toISOString(), changes: diff }]);
+        if (diff.length) s.history = (s.history || []).concat([{ at: new Date().toISOString(), by, changes: diff }]);
         const i = state.systems.findIndex(x => x.id === s.id);
         if (i >= 0) state.systems[i] = s; else state.systems.push(s);
         persist();
